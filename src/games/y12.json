@@ -1,0 +1,119 @@
+{
+ "id": "y12",
+ "name": "Yakuza 1 & 2",
+ "edition": "Yakuza 1&2 HD Edition для PS3",
+ "folder": "Yakuza 1-2 HD RU",
+ "builds": "",
+ "game_id": "BLJM60471",
+ "files": [
+  {
+   "path": "PS3_DISC.SFB",
+   "size": 1536,
+   "sha256": "30fcd58c9e12e186065cd814f30fc1c105d0f3ff9fbae3a1b61dc886156fcbd7"
+  },
+  {
+   "path": "PS3_GAME/ICON0.PNG",
+   "size": 82548,
+   "sha256": "cc32ebdb479027712595b207fc61ceaf7639bb8ea0c9b3dc2efc7e4ab3be210d"
+  },
+  {
+   "path": "PS3_GAME/LICDIR/LIC.DAT",
+   "size": 65536,
+   "sha256": "25768ab90cdb1b15b0ba9f1d35b9aed2691dc76229827ec41b7386e8a40bbca4"
+  },
+  {
+   "path": "PS3_GAME/PARAM.SFO",
+   "size": 1040,
+   "sha256": "2e47621ed22b6ddac61548e5421062ec48ef1bec3603bf212b19c07066fd5c6f"
+  },
+  {
+   "path": "PS3_GAME/PIC1.PNG",
+   "size": 1377146,
+   "sha256": "28da820e3844bdc7e1ad21ebee5963c1a7d9c5e7db0e221d811a76990d97a22e"
+  },
+  {
+   "path": "PS3_GAME/PS3LOGO.DAT",
+   "size": 5120,
+   "sha256": "e08430957ac3f4ee719dc2ed04d3443c395dd3b997d8f34f68a1b5c37d92f425"
+  },
+  {
+   "path": "PS3_GAME/TROPDIR/NPWR03418_00/TROPHY.TRP",
+   "size": 2287184,
+   "sha256": "efd40683aac4a8faebbc9b36de9afca702b911213c0282b1017162b564b78d07"
+  },
+  {
+   "path": "PS3_GAME/TROPDIR/NPWR03824_00/TROPHY.TRP",
+   "size": 2275456,
+   "sha256": "f479b4b0e625722790080b017adbf051ebece7d79808eaf8698821632703263e"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/EBOOT.BIN",
+   "size": 7751148,
+   "sha256": "6f31edc1e9434e9699208472f90628cedfae5fcd72e1dcdaca7f06a69317c59f"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/OGRE1.self",
+   "size": 7759596,
+   "sha256": "49aebdd36d006bb9bf0fa49ffa56df6e8d76478d09dec7e27f117067512c2743"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/OGRE2.self",
+   "size": 8353556,
+   "sha256": "dd89d6de2498eacd85171efdb3132dffc77b929ee15b94a8adffd2206d7c3ca6"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Ogre1_Disc.cpk",
+   "size": 2919302408,
+   "sha256": "10b2be678be5529bd47fda6f2ff7990c2fbceae249e7c1aeaf97b0a2e1554da7",
+   "sample": "4bed8e39d5cb9e9b29fa467ffd42c0d20772d182098b8abd5a8db3ec1fe59745"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Ogre1_Inst.cpk",
+   "size": 5330933064,
+   "sha256": "4280eea9a8ac699ede9b6fb0179cd9c2c1fd620d765f1906db1128baceeb17b5",
+   "sample": "a14bf9579a7c70f851ebd4b29a647d2678827b92df45d59dd31722ff3d2f3830"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Ogre2_Disc.cpk",
+   "size": 5847360392,
+   "sha256": "b5b006774525b0c97b4fab8f3a512e9b2b9ddd6cf8b2a642581b91c164e36303",
+   "sample": "91d99308ed948e67ef3f8b34ee8cc6ba052119d7ee0aff3237cd8c3e589d5afe"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Ogre2_Inst.cpk",
+   "size": 5267279376,
+   "sha256": "cc2257764d0f57edb6fb2d41406d0ac98b1a7ba914645e441533c9b7c4c6476f",
+   "sample": "811b591a05e28e87522073b4cd9da93a73ef70d6f028a83d1de3e345d5bee9d1"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Pachislot/default_aa.cpk",
+   "size": 25984376,
+   "sha256": "869803d38c76e6781241e769942e714b2153b28703aaf8233f25294929da3517"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Pachislot/default_j.cpk",
+   "size": 9847784,
+   "sha256": "28f9eb5d9496ac2310dbfcf763575b9a6a1e0ba1baf454b1254f39c8cc419eb6"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Pachislot/p_A.self",
+   "size": 2859528,
+   "sha256": "1863603ef47c5bcdf83fb35264bda12d429fdd0496d978ff47270d3988a591f6"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Pachislot/p_j.self",
+   "size": 2346560,
+   "sha256": "e384e79cfb87e3056e4b18aa8c8446f337bef2f07af79e759f73ca69c91315c0"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Pachislot/sound_aa.cpk",
+   "size": 7690552,
+   "sha256": "afde00f58b44fa29b871a43b37c69431a54e4892bfa0f0e4c42d29488774d73a"
+  },
+  {
+   "path": "PS3_GAME/USRDIR/Pachislot/sound_j.cpk",
+   "size": 3855048,
+   "sha256": "02b44ccfeca4640cf0e1e2323e339e6da6f096f8265b3f0ae2446f6d3c8742fe"
+  }
+ ]
+}
