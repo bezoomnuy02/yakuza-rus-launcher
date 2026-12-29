@@ -190,13 +190,13 @@ namespace YakuzaRu
                 b.CheckedChanged += delegate { if (b.Checked && !loading) Open(json); };
             }
 
-            Head("Образ игры", 118); pickSrc = Add(new Btn("Выбрать образ", false), 536, 118, 140, 34); Lab(src, 56, 145, 465, 22, false); Lab(srcState, 56, 168, 620, 44, true);
-            Head("Папка с переводом", 220); pickDst = Add(new Btn("Выбрать папку", false), 536, 220, 140, 34); Lab(dst, 56, 247, 465, 22, false); Lab(dstState, 56, 270, 620, 40, true);
+            Head("Оригинал игры", 118); pickSrc = Add(new Btn("Выбрать образ", false), 536, 118, 140, 34); Lab(src, 56, 145, 465, 22, false); Lab(srcState, 56, 168, 620, 44, true);
+            Head("Папка установки", 220); pickDst = Add(new Btn("Выбрать папку", false), 536, 220, 140, 34); Lab(dst, 56, 247, 465, 22, false); Lab(dstState, 56, 270, 620, 40, true);
             Head("Сборка", 318); Radio(beta, 346, 465); Radio(nightly, 372, 465); Radio(local, 398, 465); local.AutoEllipsis = true; pickZip = Add(new Btn("Выбрать архив", false), 536, 392, 140, 34);
             langs.SetBounds(Look.S(300), Look.S(314), Look.S(376), Look.S(32)); langs.BackColor = Look.Paper; Controls.Add(langs); ru = new Tab("Русский", 15); en = new Tab("English", 15);
             int lx = langs.Width + Look.S(14); foreach (Tab t in new Tab[] { en, ru }) { int w = TextRenderer.MeasureText(t.Text, t.Font, Size.Empty, TextFormatFlags.NoPadding).Width + Look.S(16); lx -= w; t.SetBounds(lx, 0, w, Look.S(32)); }
             langs.Controls.Add(ru); langs.Controls.Add(en); ru.AccessibleName = "Перевод на русский"; en.AccessibleName = "Перевод на английский";
-            auto.Text = "Обновлять перевод при запуске лаунчера"; auto.SetBounds(Look.S(56), Look.S(432), Look.S(330), Look.S(24)); Controls.Add(auto);
+            auto.Text = "Обновлять перевод при запуске"; auto.SetBounds(Look.S(56), Look.S(432), Look.S(330), Look.S(24)); Controls.Add(auto);
             Link(news, "Что нового", 576, 100); Link(check, "Сверить файлы", 446, 120);
 
             banner.BackColor = Look.Ink; banner.SetBounds(Look.S(56), Look.S(464), Look.S(620), Look.S(40)); banner.Visible = false; Controls.Add(banner);
@@ -213,7 +213,11 @@ namespace YakuzaRu
             pickZip.Click += delegate { PickArchive(); }; pickSrc.Click += delegate { PickSource(); }; pickDst.Click += delegate { PickTarget(); }; go.Click += delegate { if (!netOk && !local.Checked) Check(); else Install(); };
             stop.Click += delegate { if (job != null) { job.Cancel = true; stop.Enabled = false; status.Text = "Останавливаю…"; } };
             play.Click += delegate { Play(); }; upd.Click += delegate { UpdateSelf(); };
-            news.LinkClicked += delegate { Shell("https://github.com/" + App.Repo + "/blob/main/CHANGELOG.md"); };
+            news.LinkClicked += delegate
+            {
+                Shell(Chosen != null && Chosen.Channel == "release" ? App.RuReleasePage
+                    : "https://github.com/" + App.Repo + "/blob/main/CHANGELOG.md");
+            };
             check.LinkClicked += delegate { string r = null, t = Target; Run(delegate(Ctl c) { r = Installer.Verify(t, c); }, delegate { info = r; }); };
             EventHandler ch = delegate(object o, EventArgs e) { if (loading) return; if (!((RadioButton)o).Checked) return; SaveChannel(); failed = null; info = null; Redraw(); if (local.Checked && bLocal == null) PickArchive(); }; beta.CheckedChanged += ch; nightly.CheckedChanged += ch; local.CheckedChanged += ch;
             auto.CheckedChanged += delegate { if (!loading) Set("auto", auto.Checked); };
@@ -296,8 +300,10 @@ namespace YakuzaRu
             Run(delegate(Ctl c)
             {
                 c.Text = "Ищу обновления"; c.Step(0);
-                try { b = Net.Latest("beta"); n = Net.Latest("nightly"); if (b == null && n == null) er = Checker.Lang == "en" ? "Английских сборок на GitHub пока нет. Можно поставить перевод из архива." : "Сборки на GitHub не найдены. Возможно, репозиторий закрыт. Пока можно поставить перевод из архива."; }
-                catch (UserError e) { er = e.Message; return; }
+                try { b = Net.Latest("beta"); } catch (UserError e) { er = e.Message; }
+                try { n = Net.Latest("nightly"); } catch (UserError e) { er = er ?? e.Message; }
+                if (b == null && n == null && er == null)
+                    er = "Сборок на GitHub пока нет. Можно выбрать ZIP с переводом.";
                 try { l = Net.Launcher(); } catch (UserError e) { App.Log("лаунчер: " + e.Message); }
             }, delegate
             {
@@ -309,7 +315,7 @@ namespace YakuzaRu
         bool Blocked { get { return fresh != null && Net.Newer(fresh.Min, App.Version); } }
         Build Chosen { get { return local.Checked ? bLocal : nightly.Checked ? bNight : bBeta; } }
         // Сам лаунчер обновляет только то, что уже стоит: язык и вид сборки меняет игрок кнопкой.
-        bool SameKind() { Installed i = Installed.Read(Target); return i != null && Chosen != null && i.Lang == Checker.Lang && (i.Channel == null || i.Channel == Chosen.Channel); }
+        bool SameKind() { Installed i = Installed.Read(Target); return i != null && Chosen != null && i.Lang == Checker.Lang && (i.Channel == Chosen.Channel || (i.Channel == null && Chosen.Channel != "release")); }
         bool NeedsUpdate() { Installed i = Installed.Read(Target); return Chosen != null && (i == null || i.Sha != Chosen.Sha || !i.Intact(Target)); }
 
         void PickArchive()
@@ -409,20 +415,29 @@ namespace YakuzaRu
             try { inst = Installed.Read(t); whole = inst != null && inst.Intact(t); } catch (Exception e) { App.Log(e.Message); }
             if (game != null) src.Text = game.Location; else if (failed == null && !busy) src.Text = "Не выбран";
             srcState.ForeColor = game == null ? Look.Muted : verified ? Look.Good : Look.Muted;
-            srcState.Text = game == null ? "Нужна ваша чистая копия " + Checker.Edition + ", " + Checker.GameId + ": расшифрованный ISO или файл PS3_DISC.SFB из распакованной папки. Можно перетащить сюда." : verified ? "Образ подходит: издание " + Checker.GameId + ", содержимое совпало с оригиналом." : busy ? "Издание верное. Сверяю содержимое файлов." : "Издание верное, содержимое ещё не сверено.";
+            srcState.Text = game == null ? "Перетащите сюда расшифрованный ISO или PS3_DISC.SFB из папки игры. Нужен оригинал " + Checker.GameId + "." : verified ? "Оригинал " + Checker.GameId + " проверен." : busy ? "Издание верное. Сверяю содержимое файлов." : "Издание верное, содержимое ещё не сверено.";
             dst.Text = t ?? "Появится после выбора образа"; dstState.ForeColor = whole ? Look.Good : Look.Muted;
             string il = inst != null && inst.Lang == "en" ? "Английский перевод" : "Русский перевод";
-            dstState.Text = whole ? il + ", " + (inst.Channel == "local" ? "тестовая сборка " : inst.Channel == "nightly" ? "ночная сборка " : "проверенная сборка ") + Build.Phrase(inst.Zip) + "." : inst != null ? "Установка не закончена или файлы изменены." : t == null ? "" : "Перевод ещё не установлен. Нужно около 23 ГБ. Исходный образ не меняется.";
-            beta.Text = "Проверенная" + (bBeta != null ? ", от " + bBeta.Title : ""); nightly.Text = "Ночная, в игре не проверена" + (bNight != null ? ", от " + bNight.Title : "");
-            local.Text = "Тест: архив с компьютера" + (bLocal != null ? ", " + bLocal.Name : ""); local.Enabled = !busy; pickZip.Enabled = !busy; tabs.Enabled = !busy; beta.Enabled = !busy && (!netOk || bBeta != null); nightly.Enabled = !busy && (!netOk || bNight != null); auto.Enabled = !busy;
+            dstState.Text = whole ? il + ", " + (inst.Channel == "local" ? "архив " : inst.Channel == "nightly" ? "ночная сборка " : inst.Channel == "release" ? "" : "проверенная сборка ") + Build.Phrase(inst.Zip) + "." : inst != null ? "Установка не закончена или файлы изменены." : t == null ? "" : "Нужно около 23 ГБ. Оригинал останется без изменений.";
+            beta.Text = "Проверенная" + (bBeta != null ? ", " + Build.Phrase(bBeta.Name) : ""); nightly.Text = "Ночная, в игре не проверена" + (bNight != null ? ", " + Build.Phrase(bNight.Name) : "");
+            local.Text = "Архив с компьютера" + (bLocal != null ? ", " + bLocal.Name : ""); local.Enabled = !busy; pickZip.Enabled = !busy; tabs.Enabled = !busy; beta.Enabled = !busy && (!netOk || bBeta != null); nightly.Enabled = !busy && (!netOk || bNight != null); auto.Enabled = !busy && !local.Checked;
             pickSrc.Enabled = !busy; pickDst.Enabled = !busy && game != null; stop.Visible = busy; stop.Enabled = busy && !job.Cancel; upd.Enabled = !busy;
             banner.Visible = fresh != null; if (fresh != null) bannerText.Text = "Вышел лаунчер " + fresh.Version + (Blocked ? ". Без него новые сборки не встанут." : ".");
             bool ready = Chosen != null, retry = !netOk && !local.Checked; bool need = game != null && ready && (!whole || inst.Sha != Chosen.Sha);
             go.Text = retry && !busy ? "Повторить" : inst == null ? "Установить перевод" : !whole ? "Продолжить установку" : need ? inst.Lang != Checker.Lang ? (Checker.Lang == "en" ? "Поставить английский" : "Поставить русский") : (local.Checked ? "Поставить из архива" : "Обновить перевод") : "Перевод установлен";
             go.Enabled = !busy && (retry || (need && (!Blocked || local.Checked))); play.Enabled = !busy && whole; check.Visible = inst != null; check.Enabled = !busy;
-            langs.Enabled = !busy; Emu(); if (busy) return;
+            news.Enabled = !busy; langs.Enabled = !busy; Emu(); if (busy) return;
             bar.Value = 0; status.ForeColor = failed != null ? Look.Bad : Look.Ink;
-            status.Text = failed ?? (game == null ? "Начните с выбора образа." : retry ? (netMsg ?? "Нет данных о сборках.") : !ready ? "Выберите архив с переводом." : need ? (whole && inst.Lang != Checker.Lang ? (Checker.Lang == "en" ? "Английский перевод встанет" : "Русский перевод встанет") + " в ту же папку вместо установленного. Чтобы держать оба, выберите другую папку." : local.Checked ? "Тестовый режим: сборка из архива. Сама она не обновляется." + (whole ? " Запишутся только отличия." : " В первый раз нужно собрать около 23 ГБ.") : whole ? "Есть сборка " + Build.Phrase(Chosen.Name) + ". Запишутся только отличия." : "Всё готово к установке. В первый раз нужно собрать около 23 ГБ, дальше обновления пишут только отличия.") : info ?? "У вас последняя сборка.");
+            if (failed != null) status.Text = failed;
+            else if (retry) status.Text = netMsg ?? "Нет данных о сборках.";
+            else if (game == null) status.Text = "Начните с выбора образа.";
+            else if (!ready) status.Text = "Выберите архив с переводом.";
+            else if (!need) status.Text = info ?? "У вас последняя сборка.";
+            else if (whole && inst.Lang != Checker.Lang)
+                status.Text = "Перевод заменит установленный. Чтобы сохранить оба языка, выберите другую папку.";
+            else if (local.Checked) status.Text = "Перевод из ZIP не обновляется автоматически.";
+            else if (whole) status.Text = "Доступно обновление. Запишутся только отличия.";
+            else status.Text = "Нажмите «Установить перевод». Лаунчер сам скачает и проверит архив.";
         }
     }
 

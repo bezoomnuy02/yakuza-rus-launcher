@@ -21,7 +21,10 @@ namespace YakuzaRu
         public const string Version = "1.3.1";
         public const string Repo = "bezoomnuy02/yakuza-1-2-hd-ru";
         // Откуда берутся сборки. Ключ --base заменяет адрес (сайт или папка с веткой builds) для проверки перед публикацией.
-        public static string Base = "https://raw.githubusercontent.com/" + Repo + "/builds/";
+        public const string DefaultBase = "https://raw.githubusercontent.com/" + Repo + "/builds/";
+        public static string Base = DefaultBase;
+        public const string RuReleasePage = "https://github.com/kovrolin/Yakuza-PS3-Recomp/releases/latest";
+        public const string RuRelease = RuReleasePage + "/download/";
         // Откуда лаунчер обновляет сам себя: ветка release его собственного репозитория.
         public static string Self = "https://raw.githubusercontent.com/bezoomnuy02/yakuza-rus-launcher/release/";
         public static string Data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YakuzaRU");
@@ -355,14 +358,14 @@ namespace YakuzaRu
     public class Build
     {
         public string Channel, Name, Sha, File, Lang; // File: архив с компьютера (канал local)
-        public string Url { get { return App.Base + Checker.LangDir + Channel + "/" + Name; } }
-        public string Title { get { return TitleOf(Name); } }
-        /// "от 28.12.2026, № 2" или имя файла, если даты в нём нет.
-        public static string Phrase(string name) { string t = TitleOf(name); return t == name ? t : "от " + t; }
-        public static string TitleOf(string name)
+        public string Url { get { return (Channel == "release" ? App.RuRelease : App.Base + Checker.LangDir + Channel + "/") + Name; } }
+        public static string Phrase(string name) { return TitleOf(name, true); }
+        public static string TitleOf(string name, bool withDatePrefix = false)
         {
+            Match release = Regex.Match(name ?? "", @"^Yakuza_1_2_HD_RU_([0-9]+)\.zip$");
+            if (release.Success) return "версия " + release.Groups[1].Value;
             Match m = Regex.Match(name ?? "", @"(20\d\d)(\d\d)(\d\d)(?:_(\d+))?");
-            return m.Success ? m.Groups[3].Value + "." + m.Groups[2].Value + "." + m.Groups[1].Value + (m.Groups[4].Success ? ", № " + m.Groups[4].Value : "") : name;
+            return m.Success ? (withDatePrefix ? "от " : "") + m.Groups[3].Value + "." + m.Groups[2].Value + "." + m.Groups[1].Value + (m.Groups[4].Success ? ", № " + m.Groups[4].Value : "") : name;
         }
     }
     public class LauncherInfo { public string Version, File, Sha, Min; }
@@ -388,8 +391,21 @@ namespace YakuzaRu
             }
             catch (IOException e) { App.Log(url + " " + e.Message); throw new UserError("Связь с GitHub оборвалась. Нажмите «Повторить»."); }
         }
+        // В релизе есть также исходники, Windows и английские патчи. Берём только PS3 RU.
+        internal static Build RussianRelease(string sums)
+        {
+            MatchCollection rows = Regex.Matches(sums, @"^([0-9a-fA-F]{64})[ \t]+\*?(Yakuza_1_2_HD_RU_[0-9]+\.zip)[ \t]*\r?$", RegexOptions.Multiline);
+            if (rows.Count != 1) throw new UserError("В списке SHA-256 нет однозначной версии русского патча PS3.");
+            return new Build { Channel = "release", Lang = "ru", Name = rows[0].Groups[2].Value, Sha = rows[0].Groups[1].Value.ToLowerInvariant() };
+        }
+
         public static Build Latest(string channel)
         {
+            if (channel == "beta" && Checker.Id == "y12" && Checker.Lang == "ru" && App.Base == App.DefaultBase)
+            {
+                string sums = Text(App.RuRelease + "SHA256SUMS.txt");
+                if (sums != null) return RussianRelease(sums);
+            }
             string t = Text(App.Base + Checker.LangDir + channel + "/SHA256.txt"); if (t == null) return null;
             Match m = Regex.Match(t.Trim(), @"^([0-9a-fA-F]{64})\s+\*?([A-Za-z0-9_.\-]+\.zip)$");
             if (!m.Success) throw new UserError("На GitHub лежит неверный список сборок. Сообщите автору перевода.");
