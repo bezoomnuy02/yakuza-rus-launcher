@@ -18,7 +18,7 @@ namespace YakuzaRu
 
     public static class App
     {
-        public const string Version = "1.3.1";
+        public const string Version = "1.4.0";
         public const string Repo = "bezoomnuy02/yakuza-1-2-hd-ru";
         // Откуда берутся сборки. Ключ --base заменяет адрес (сайт или папка с веткой builds) для проверки перед публикацией.
         public const string DefaultBase = "https://raw.githubusercontent.com/" + Repo + "/builds/";
